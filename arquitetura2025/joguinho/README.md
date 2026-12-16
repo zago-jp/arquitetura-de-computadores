@@ -15,3 +15,9 @@ Em [jogo.s](jogo.s), `read_input` lê o teclado. `update_game` calcula a próxim
 O [Makefile](Makefile) usa GNU Make, o compilador `riscv64-unknown-elf-gcc` e o utilitário `riscv64-unknown-elf-objcopy`. No terminal que fornece essas ferramentas, execute `make` nesta pasta. O linker usa [emulsiv.ld](emulsiv.ld) e [startup.s](startup.s). O resultado é um arquivo Intel HEX com registros de endereço e dados, pronto para carregar no simulador.
 
 [Documentação do emulsiV em português](https://eseo-tech.github.io/emulsiV/doc/pt_BR/)
+
+## Versões do jogo
+
+O arquivo jogo.hex na raiz é a demonstração histórica. Para executar as correções, abra **build/jogo.hex** após `make`. Use `make compare` para comparar os bytes dos dois HEX e `make clean` para limpar apenas produtos do build. A versão revisada salva a coordenada e o endereço do pixel antes de chamar is_path. Os frames são múltiplos de 16 bytes e os dígitos ficam dentro do frame.
+
+No emulsiV, confira posição inicial, movimento válido, parede, saída e impressão de pontuação. A compilação por si só não valida os periféricos.
