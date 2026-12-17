@@ -1,35 +1,26 @@
-# Makefile para compilação de código para a arquitetura RISC-V
+CC = riscv64-unknown-elf-gcc
+OBJCOPY = riscv64-unknown-elf-objcopy
+CFLAGS = -march=rv32i -mabi=ilp32 -ffreestanding
+OUT = build
 
-# Definição do compilador
-CC=riscv64-unknown-elf-gcc
-# Opções de compilação
-CFLAGS=-march=rv32i -mabi=ilp32 -ffreestanding
-# Opções de linkagem
-LDFLAGS=-nostdlib -T emulsiv.ld
-# Conversor para HEX
-OBJCOPY=riscv64-unknown-elf-objcopy
+.PHONY: all hex clean compare
+all: hex
+hex: $(OUT)/jogo.hex
 
-# Nome do arquivo de saída sem a extensão
-TARGET=jogo
-
-# Por padrão, compila o arquivo .elf e depois converte para .hex
-all: $(TARGET).elf hex
-
-# Compilação dos arquivos .o necessários
-startup.o: startup.s
+$(OUT)/%.o: %.s
+	mkdir -p $(OUT)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-%.o: %.s
-	$(CC) $(CFLAGS) -c -o $@ $<
+$(OUT)/jogo.elf: $(OUT)/startup.o $(OUT)/jogo.o emulsiv.ld
+	$(CC) $(CFLAGS) -nostdlib -T emulsiv.ld -o $@ $(filter %.o,$^)
 
-# Linkagem para criar o executável .elf
-$(TARGET).elf: startup.o $(TARGET).o
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
+$(OUT)/jogo.hex: $(OUT)/jogo.elf
+	$(OBJCOPY) -O ihex $< $@
 
-# Regra para converter o arquivo .elf para .hex
-hex: $(TARGET).elf
-	$(OBJCOPY) -O ihex $< $(TARGET).hex
+compare: hex
+	$(OBJCOPY) -I ihex -O binary jogo.hex $(OUT)/original.bin
+	$(OBJCOPY) -I ihex -O binary $(OUT)/jogo.hex $(OUT)/atual.bin
+	@if cmp -s $(OUT)/original.bin $(OUT)/atual.bin; then echo HEX_IGUAL; else echo HEX_DIFERENTE; fi
 
-# Limpeza dos arquivos gerados
 clean:
-	rm -f *.o *.elf *.hex
+	rm -f $(OUT)/startup.o $(OUT)/jogo.o $(OUT)/jogo.elf $(OUT)/jogo.hex $(OUT)/original.bin $(OUT)/atual.bin

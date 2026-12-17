@@ -1,0 +1,17 @@
+name: Compilar RV32I
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf
+          cd arquitetura2025/joguinho
+          make compare
+          make clean
+          git diff --exit-code -- jogo.hex

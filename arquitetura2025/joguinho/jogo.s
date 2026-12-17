@@ -75,7 +75,7 @@ init_game:
     ret
 
 clear_bitmap:
-    addi sp, sp, -8
+    addi sp, sp, -16
     sw ra, 0(sp)
     sw s0, 4(sp)
 
@@ -90,11 +90,11 @@ clear_loop:
 
     lw ra, 0(sp)
     lw s0, 4(sp)
-    addi sp, sp, 8
+    addi sp, sp, 16
     ret
 
 draw_map:
-    addi sp, sp, -24
+    addi sp, sp, -32
     sw ra, 0(sp)
     sw s0, 4(sp)
     sw s1, 8(sp)
@@ -137,7 +137,7 @@ draw_pixel:
     lw s2, 12(sp)
     lw s3, 16(sp)
     lw s4, 20(sp)
-    addi sp, sp, 24
+    addi sp, sp, 32
     ret
 
 is_path:
@@ -221,7 +221,7 @@ is_path_done:
     ret
 
 draw_player:
-    addi sp, sp, -20
+    addi sp, sp, -32
     sw ra, 0(sp)
     sw s0, 4(sp)
     sw s1, 8(sp)
@@ -250,7 +250,9 @@ update_position:
     add t2, t0, t1
     mv a0, s2
     mv a1, s3
+    sw t2, 20(sp)       # endereço do pixel anterior
     call is_path
+    lw t2, 20(sp)
     beqz a0, set_wall
     li t3, COLOR_PATH
     j set_prev
@@ -281,7 +283,7 @@ done:
     lw s1, 8(sp)
     lw s2, 12(sp)
     lw s3, 16(sp)
-    addi sp, sp, 20
+    addi sp, sp, 32
     ret
 
 read_input:
@@ -296,7 +298,7 @@ no_input:
     ret
 
 update_game:
-    addi sp, sp, -8
+    addi sp, sp, -16
     sw ra, 0(sp)
     sw s0, 4(sp)
 
@@ -336,7 +338,9 @@ move_up:
     mv a1, t2
     la t0, pos_x
     lw a0, 0(t0)
+    sw t2, 8(sp)        # coordenada candidata, t2 é temporário
     call is_path
+    lw t2, 8(sp)
     beqz a0, game_over_move
     la t0, pos_y
     sw t2, 0(t0)
@@ -349,7 +353,9 @@ move_down:
     mv a1, t2
     la t0, pos_x
     lw a0, 0(t0)
+    sw t2, 8(sp)        # coordenada candidata, t2 é temporário
     call is_path
+    lw t2, 8(sp)
     beqz a0, game_over_move
     la t0, pos_y
     sw t2, 0(t0)
@@ -362,7 +368,9 @@ move_left:
     mv a0, t2
     la t0, pos_y
     lw a1, 0(t0)
+    sw t2, 8(sp)        # coordenada candidata, t2 é temporário
     call is_path
+    lw t2, 8(sp)
     beqz a0, game_over_move
     la t0, pos_x
     sw t2, 0(t0)
@@ -375,7 +383,9 @@ move_right:
     mv a0, t2
     la t0, pos_y
     lw a1, 0(t0)
+    sw t2, 8(sp)        # coordenada candidata, t2 é temporário
     call is_path
+    lw t2, 8(sp)
     beqz a0, game_over_move
     la t0, pos_x
     sw t2, 0(t0)
@@ -441,7 +451,7 @@ gameover_msg_loop:
     j gameover_end
 
 print_number:
-    addi sp, sp, -24
+    addi sp, sp, -48
     sw ra, 0(sp)
     sw s0, 4(sp)
     sw s1, 8(sp)
@@ -453,7 +463,7 @@ print_number:
     li s1, 10           # Divisor
     li s2, 0            # Contador de dígitos
     li s3, 0xC0000000   # Endereço de saída
-    li s4, 0            # Dígito atual
+    addi s4, sp, 48            # Dígito atual
     
     bnez s0, convert_digits
     li a0, '0'
@@ -475,8 +485,8 @@ division_loop:
     
 division_done:
     addi t0, t0, '0'    # Converte resto para ASCII
-    addi sp, sp, -1     # Empilha o dígito
-    sb t0, 0(sp)
+    addi s4, s4, -1     # Empilha o dígito
+    sb t0, 0(s4)
     addi s2, s2, 1      # Incrementa contador
     
     mv s0, t1           # Próximo número a dividir = quociente
@@ -484,8 +494,8 @@ division_done:
     
 print_digits:
     beqz s2, print_done
-    lb a0, 0(sp)        # Desempilha dígito
-    addi sp, sp, 1
+    lb a0, 0(s4)        # Desempilha dígito
+    addi s4, s4, 1
     sb a0, 0(s3)
     addi s2, s2, -1
     j print_digits
@@ -497,11 +507,11 @@ print_done:
     lw s2, 12(sp)
     lw s3, 16(sp)
     lw s4, 20(sp)
-    addi sp, sp, 24
+    addi sp, sp, 48
     ret
 
 divide:
-    addi sp, sp, -12
+    addi sp, sp, -16
     sw ra, 0(sp)
     sw s0, 4(sp)
     sw s1, 8(sp)
@@ -542,7 +552,7 @@ div_end:
     lw ra, 0(sp)
     lw s0, 4(sp)
     lw s1, 8(sp)
-    addi sp, sp, 12
+    addi sp, sp, 16
     ret
 
 update_done:
@@ -550,7 +560,7 @@ update_done:
     sw zero, 0(t0)  # Reseta a flag para o próximo ciclo
     lw ra, 0(sp)
     lw s0, 4(sp)
-    addi sp, sp, 8
+    addi sp, sp, 16
     ret
 
 victory_end:
